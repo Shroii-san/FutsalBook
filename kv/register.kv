@@ -1,0 +1,161 @@
+<RegisterScreen>:
+    name: 'register'
+    fullname_input: fullname
+    username_input: username
+    phone_input: phone
+    password_input: password
+    error_label: error_msg
+
+    MDBoxLayout:
+        orientation: 'vertical'
+        md_bg_color: 13/255.0, 27/255.0, 42/255.0, 1
+                
+        MDWidget:
+            size_hint_y: 0.05
+            
+        MDBoxLayout:
+            orientation: 'vertical'
+            padding: dp(24)
+            spacing: dp(12)
+
+            MDBoxLayout:
+                size_hint_y: None
+                height: dp(32)
+                spacing: dp(4)
+                MDIconButton:
+                    icon: 'chevron-left'
+                    theme_text_color: 'Custom'
+                    text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                    user_font_size: dp(18)
+                    pos_hint: {'center_y': .5}
+                    on_release: root.manager.current = 'login'
+                MDTextButton:
+                    text: 'Kembali'
+                    theme_text_color: 'Custom'
+                    text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                    pos_hint: {'center_y': .5}
+                    on_release: root.manager.current = 'login'
+
+            MDLabel:
+                text: 'Buat Akun Baru'
+                font_style: 'H5'
+                bold: True
+                theme_text_color: 'Custom'
+                text_color: 238/255.0, 242/255.0, 245/255.0, 1
+                size_hint_y: None
+                height: dp(36)
+
+            MDLabel:
+                text: 'Isi data diri kamu di bawah'
+                font_style: 'Caption'
+                theme_text_color: 'Custom'
+                text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                size_hint_y: None
+                height: dp(20)
+                
+            MDLabel:
+                id: error_msg
+                text: ''
+                theme_text_color: 'Error'
+                size_hint_y: None
+                height: dp(20)
+                font_style: 'Caption'
+
+            MDCard:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: dp(320)
+                padding: dp(20)
+                spacing: dp(12)
+                md_bg_color: 16/255.0, 32/255.0, 48/255.0, 1
+                radius: [dp(12)]
+                elevation: 0
+                
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    spacing: dp(2)
+                    MDLabel:
+                        text: 'Nama Lengkap'
+                        font_style: 'Caption'
+                        theme_text_color: 'Custom'
+                        text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                        size_hint_y: None
+                        height: dp(15)
+                    MDTextField:
+                        id: fullname
+                        mode: "rectangle"
+                        fill_color_normal: 21/255.0, 37/255.0, 53/255.0, 1
+                        text_color_normal: 238/255.0, 242/255.0, 245/255.0, 1
+                        line_color_normal: 30/255.0, 53/255.0, 72/255.0, 1
+
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    spacing: dp(2)
+                    MDLabel:
+                        text: 'Username'
+                        font_style: 'Caption'
+                        theme_text_color: 'Custom'
+                        text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                        size_hint_y: None
+                        height: dp(15)
+                    MDTextField:
+                        id: username
+                        mode: "rectangle"
+                        fill_color_normal: 21/255.0, 37/255.0, 53/255.0, 1
+                        text_color_normal: 238/255.0, 242/255.0, 245/255.0, 1
+                        line_color_normal: 30/255.0, 53/255.0, 72/255.0, 1
+
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    spacing: dp(2)
+                    MDLabel:
+                        text: 'No. HP'
+                        font_style: 'Caption'
+                        theme_text_color: 'Custom'
+                        text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                        size_hint_y: None
+                        height: dp(15)
+                    MDTextField:
+                        id: phone
+                        input_filter: 'int'
+                        mode: "rectangle"
+                        fill_color_normal: 21/255.0, 37/255.0, 53/255.0, 1
+                        text_color_normal: 238/255.0, 242/255.0, 245/255.0, 1
+                        line_color_normal: 30/255.0, 53/255.0, 72/255.0, 1
+
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    spacing: dp(2)
+                    MDLabel:
+                        text: 'Password'
+                        font_style: 'Caption'
+                        theme_text_color: 'Custom'
+                        text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                        size_hint_y: None
+                        height: dp(15)
+                    MDTextField:
+                        id: password
+                        password: True
+                        mode: "rectangle"
+                        fill_color_normal: 21/255.0, 37/255.0, 53/255.0, 1
+                        text_color_normal: 238/255.0, 242/255.0, 245/255.0, 1
+                        line_color_normal: 30/255.0, 53/255.0, 72/255.0, 1
+            
+            MDRaisedButton:
+                text: 'DAFTAR SEKARANG'
+                size_hint_x: 1
+                md_bg_color: 29/255.0, 185/255.0, 84/255.0, 1
+                text_color: 7/255.0, 26/255.0, 14/255.0, 1
+                font_style: 'Button'
+                on_release: root.do_register()
+                
+            MDWidget:
+                size_hint_y: 1
+
+            MDTextButton:
+                text: 'Sudah punya akun? [b][color=1DB954]Masuk[/color][/b]'
+                markup: True
+                pos_hint: {"center_x": .5}
+                theme_text_color: "Custom"
+                text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                on_release: root.manager.current = 'login'

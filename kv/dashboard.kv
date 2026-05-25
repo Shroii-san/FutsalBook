@@ -1,0 +1,146 @@
+<DashboardScreen>:
+    MDBoxLayout:
+        orientation: 'vertical'
+        padding: dp(16)
+        spacing: dp(16)
+        
+        MDBoxLayout:
+            size_hint_y: None
+            height: dp(56)
+            MDBoxLayout:
+                orientation: 'vertical'
+                MDLabel:
+                    text: 'Selamat datang,'
+                    font_style: 'Caption'
+                    theme_text_color: 'Custom'
+                    text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                MDLabel:
+                    text: 'FutsalBook User' 
+                    font_style: 'H6'
+                    bold: True
+                    theme_text_color: 'Custom'
+                    text_color: 238/255.0, 242/255.0, 245/255.0, 1
+            MDRaisedButton:
+                text: 'Keluar'
+                size_hint: None, None
+                size: dp(64), dp(32)
+                md_bg_color: 26/255.0, 48/255.0, 64/255.0, 1
+                text_color: 231/255.0, 76/255.0, 60/255.0, 1
+                font_style: 'Button'
+                on_release: 
+                    app.current_user_id = None
+                    app.current_user_role = None
+                    app.root.current = 'login'
+
+        MDCard:
+            orientation: 'vertical'
+            size_hint_y: None
+            height: dp(100)
+            padding: dp(16)
+            md_bg_color: 8/255.0, 43/255.0, 21/255.0, 1
+            radius: [dp(12)]
+            elevation: 0
+            line_color: 15/255.0, 62/255.0, 30/255.0, 1
+            
+            MDBoxLayout:
+                spacing: dp(8)
+                MDIcon:
+                    icon: "soccer"
+                    theme_text_color: "Custom"
+                    text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                    size_hint_x: None
+                    width: self.texture_size[0]
+                MDLabel:
+                    text: 'Booking Aktif'
+                    font_style: 'Caption'
+                    theme_text_color: 'Custom'
+                    text_color: 108/255.0, 142/255.0, 164/255.0, 1
+            MDLabel:
+                text: 'Lihat riwayat untuk detail'
+                font_style: 'Subtitle2'
+                bold: True
+                theme_text_color: 'Custom'
+                text_color: 29/255.0, 185/255.0, 84/255.0, 1
+                
+        MDLabel:
+            text: 'Menu Utama'
+            font_style: 'Subtitle2'
+            theme_text_color: 'Custom'
+            text_color: 108/255.0, 142/255.0, 164/255.0, 1
+            size_hint_y: None
+            height: dp(24)
+
+        MDCard:
+            size_hint_y: None
+            height: dp(80)
+            padding: dp(16)
+            md_bg_color: 16/255.0, 32/255.0, 48/255.0, 1
+            radius: [dp(12)]
+            elevation: 0
+            on_release: app.root.get_screen('main_nav').ids.bottom_nav.switch_tab('booking')
+            
+            MDBoxLayout:
+                spacing: dp(16)
+                MDIcon:
+                    icon: "stadium"
+                    font_size: "24sp"
+                    theme_text_color: "Custom"
+                    text_color: 238/255.0, 242/255.0, 245/255.0, 1
+                    pos_hint: {"center_y": .5}
+                MDBoxLayout:
+                    orientation: "vertical"
+                    MDLabel:
+                        text: "Booking Lapangan"
+                        font_style: "Subtitle1"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 238/255.0, 242/255.0, 245/255.0, 1
+                    MDLabel:
+                        text: "Pesan slot bermain sekarang"
+                        font_style: "Caption"
+                        theme_text_color: "Custom"
+                        text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                MDIcon:
+                    icon: "chevron-right"
+                    theme_text_color: "Custom"
+                    text_color: 29/255.0, 185/255.0, 84/255.0, 1
+                    pos_hint: {"center_y": .5}
+
+        MDCard:
+            size_hint_y: None
+            height: dp(80)
+            padding: dp(16)
+            md_bg_color: 16/255.0, 32/255.0, 48/255.0, 1
+            radius: [dp(12)]
+            elevation: 0
+            on_release: app.root.get_screen('main_nav').ids.bottom_nav.switch_tab('history')
+            
+            MDBoxLayout:
+                spacing: dp(16)
+                MDIcon:
+                    icon: "clipboard-text-clock-outline"
+                    font_size: "24sp"
+                    theme_text_color: "Custom"
+                    text_color: 238/255.0, 242/255.0, 245/255.0, 1
+                    pos_hint: {"center_y": .5}
+                MDBoxLayout:
+                    orientation: "vertical"
+                    MDLabel:
+                        text: "Riwayat Booking"
+                        font_style: "Subtitle1"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 238/255.0, 242/255.0, 245/255.0, 1
+                    MDLabel:
+                        text: "Lihat semua reservasimu"
+                        font_style: "Caption"
+                        theme_text_color: "Custom"
+                        text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                MDIcon:
+                    icon: "chevron-right"
+                    theme_text_color: "Custom"
+                    text_color: 244/255.0, 196/255.0, 48/255.0, 1
+                    pos_hint: {"center_y": .5}
+
+        MDWidget:
+            size_hint_y: 1

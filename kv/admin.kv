@@ -1,0 +1,110 @@
+<AdminScreen>:
+    name: 'admin'
+    admin_container: admin_cont
+    venue_container: venue_cont
+
+    MDBoxLayout:
+        orientation: 'vertical'
+        md_bg_color: 13/255.0, 27/255.0, 42/255.0, 1
+        
+        MDBoxLayout:
+            orientation: 'vertical'
+            padding: dp(16)
+            spacing: dp(12)
+
+            MDBoxLayout:
+                size_hint_y: None
+                height: dp(56)
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    MDBoxLayout:
+                        spacing: dp(8)
+                        MDIcon:
+                            icon: "wrench"
+                            theme_text_color: "Custom"
+                            text_color: 244/255.0, 196/255.0, 48/255.0, 1
+                        MDLabel:
+                            text: 'Admin Panel'
+                            font_style: 'H6'
+                            bold: True
+                            theme_text_color: 'Custom'
+                            text_color: 244/255.0, 196/255.0, 48/255.0, 1
+                    MDLabel:
+                        text: 'Administrator'
+                        font_style: 'Caption'
+                        theme_text_color: 'Custom'
+                        text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                MDRaisedButton:
+                    text: 'Logout'
+                    size_hint: None, None
+                    size: dp(64), dp(32)
+                    md_bg_color: 43/255.0, 10/255.0, 10/255.0, 1
+                    text_color: 231/255.0, 76/255.0, 60/255.0, 1
+                    font_style: 'Button'
+                    on_release: 
+                        app.current_user_id = None
+                        app.current_user_role = None
+                        root.manager.current = 'login'
+
+            MDBottomNavigation:
+                panel_color: 10/255.0, 24/255.0, 40/255.0, 1
+                selected_color_background: 0, 0, 0, 0
+                text_color_active: 244/255.0, 196/255.0, 48/255.0, 1
+                text_color_normal: 74/255.0, 106/255.0, 130/255.0, 1
+
+                MDBottomNavigationItem:
+                    name: 'manage_bookings'
+                    text: 'Bookings'
+                    icon: 'clipboard-list'
+                    on_tab_press: root.load_all_bookings()
+
+                    MDBoxLayout:
+                        orientation: 'vertical'
+                        padding: dp(12)
+                        spacing: dp(12)
+
+                        MDLabel:
+                            text: 'Konfirmasi Booking'
+                            font_style: 'Subtitle2'
+                            theme_text_color: 'Custom'
+                            text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                            size_hint_y: None
+                            height: dp(24)
+
+                        ScrollView:
+                            MDBoxLayout:
+                                id: admin_cont
+                                orientation: 'vertical'
+                                size_hint_y: None
+                                height: self.minimum_height
+                                padding: dp(2)
+                                spacing: dp(12)
+
+                MDBottomNavigationItem:
+                    name: 'manage_venues'
+                    text: 'Lapangan'
+                    icon: 'stadium'
+                    on_tab_press: root.load_all_venues()
+
+                    MDBoxLayout:
+                        orientation: 'vertical'
+                        padding: dp(12)
+                        spacing: dp(12)
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(48)
+                            MDRaisedButton:
+                                text: "Tambah Lapangan"
+                                icon: "plus"
+                                md_bg_color: 29/255.0, 185/255.0, 84/255.0, 1
+                                on_release: root.show_add_venue_dialog()
+
+                        ScrollView:
+                            MDBoxLayout:
+                                id: venue_cont
+                                orientation: 'vertical'
+                                size_hint_y: None
+                                height: self.minimum_height
+                                padding: dp(2)
+                                spacing: dp(12)

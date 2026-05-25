@@ -1,0 +1,49 @@
+<HistoryScreen>:
+    history_container: history_cont
+
+    MDBoxLayout:
+        orientation: 'vertical'
+        padding: dp(16)
+        spacing: dp(12)
+
+        MDBoxLayout:
+            size_hint_y: None
+            height: dp(32)
+            spacing: dp(4)
+            MDIconButton:
+                icon: 'chevron-left'
+                theme_text_color: 'Custom'
+                text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                user_font_size: dp(18)
+                pos_hint: {'center_y': .5}
+                on_release: app.root.get_screen('main_nav').ids.bottom_nav.switch_tab('dashboard')
+            MDTextButton:
+                text: 'Kembali'
+                theme_text_color: 'Custom'
+                text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                pos_hint: {'center_y': .5}
+                on_release: app.root.get_screen('main_nav').ids.bottom_nav.switch_tab('dashboard')
+
+        MDBoxLayout:
+            spacing: dp(8)
+            size_hint_y: None
+            height: dp(32)
+            MDIcon:
+                icon: "history"
+                theme_text_color: "Custom"
+                text_color: 238/255.0, 242/255.0, 245/255.0, 1
+            MDLabel:
+                text: 'Riwayat Booking'
+                font_style: 'H6'
+                bold: True
+                theme_text_color: 'Custom'
+                text_color: 238/255.0, 242/255.0, 245/255.0, 1
+
+        ScrollView:
+            MDBoxLayout:
+                id: history_cont
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                padding: dp(2)
+                spacing: dp(12)

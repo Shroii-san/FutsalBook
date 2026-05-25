@@ -1,0 +1,169 @@
+<BookingScreen>:
+    lapangan_spinner: lapangan_sp
+    tanggal_input: tanggal_in
+    jam_mulai_input: jam_mulai_in
+    jam_selesai_input: jam_selesai_in
+    status_label: status_lbl
+    booking_btn: booking_b
+
+    MDBoxLayout:
+        orientation: 'vertical'
+        padding: dp(16)
+        spacing: dp(12)
+
+        MDBoxLayout:
+            size_hint_y: None
+            height: dp(32)
+            spacing: dp(4)
+            MDIconButton:
+                icon: 'chevron-left'
+                theme_text_color: 'Custom'
+                text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                user_font_size: dp(18)
+                pos_hint: {'center_y': .5}
+                on_release: app.root.get_screen('main_nav').ids.bottom_nav.switch_tab('dashboard')
+            MDTextButton:
+                text: 'Kembali'
+                theme_text_color: 'Custom'
+                text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                pos_hint: {'center_y': .5}
+                on_release: app.root.get_screen('main_nav').ids.bottom_nav.switch_tab('dashboard')
+
+        MDBoxLayout:
+            spacing: dp(8)
+            size_hint_y: None
+            height: dp(32)
+            MDIcon:
+                icon: "stadium"
+                theme_text_color: "Custom"
+                text_color: 238/255.0, 242/255.0, 245/255.0, 1
+            MDLabel:
+                text: 'Booking Lapangan'
+                font_style: 'H6'
+                bold: True
+                theme_text_color: 'Custom'
+                text_color: 238/255.0, 242/255.0, 245/255.0, 1
+            
+        MDCard:
+            orientation: 'vertical'
+            size_hint_y: None
+            height: dp(340)
+            padding: dp(20)
+            spacing: dp(12)
+            md_bg_color: 16/255.0, 32/255.0, 48/255.0, 1
+            radius: [dp(12)]
+            elevation: 0
+            
+            MDBoxLayout:
+                orientation: 'vertical'
+                spacing: dp(4)
+                MDLabel:
+                    text: 'Pilih Lapangan'
+                    font_style: 'Caption'
+                    theme_text_color: 'Custom'
+                    text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                    size_hint_y: None
+                    height: dp(15)
+                Spinner:
+                    id: lapangan_sp
+                    text: 'Pilih Lapangan'
+                    background_normal: ''
+                    background_color: 21/255.0, 37/255.0, 53/255.0, 1
+                    color: 238/255.0, 242/255.0, 245/255.0, 1
+                    size_hint_y: None
+                    height: dp(40)
+                    on_text: root.reset_status()
+                    
+            MDBoxLayout:
+                orientation: 'vertical'
+                spacing: dp(4)
+                MDLabel:
+                    text: 'Tanggal'
+                    font_style: 'Caption'
+                    theme_text_color: 'Custom'
+                    text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                    size_hint_y: None
+                    height: dp(15)
+                MDTextField:
+                    id: tanggal_in
+                    hint_text: 'YYYY-MM-DD'
+                    mode: "rectangle"
+                    fill_color_normal: 21/255.0, 37/255.0, 53/255.0, 1
+                    text_color_normal: 238/255.0, 242/255.0, 245/255.0, 1
+                    line_color_normal: 30/255.0, 53/255.0, 72/255.0, 1
+                    on_text: root.reset_status()
+
+            MDBoxLayout:
+                orientation: 'horizontal'
+                spacing: dp(12)
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    spacing: dp(4)
+                    MDLabel:
+                        text: 'Jam Mulai'
+                        font_style: 'Caption'
+                        theme_text_color: 'Custom'
+                        text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                        size_hint_y: None
+                        height: dp(15)
+                    MDTextField:
+                        id: jam_mulai_in
+                        hint_text: 'HH:MM'
+                        mode: "rectangle"
+                        fill_color_normal: 21/255.0, 37/255.0, 53/255.0, 1
+                        text_color_normal: 238/255.0, 242/255.0, 245/255.0, 1
+                        line_color_normal: 30/255.0, 53/255.0, 72/255.0, 1
+                        on_text: root.reset_status()
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    spacing: dp(4)
+                    MDLabel:
+                        text: 'Jam Selesai'
+                        font_style: 'Caption'
+                        theme_text_color: 'Custom'
+                        text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                        size_hint_y: None
+                        height: dp(15)
+                    MDTextField:
+                        id: jam_selesai_in
+                        hint_text: 'HH:MM'
+                        mode: "rectangle"
+                        fill_color_normal: 21/255.0, 37/255.0, 53/255.0, 1
+                        text_color_normal: 238/255.0, 242/255.0, 245/255.0, 1
+                        line_color_normal: 30/255.0, 53/255.0, 72/255.0, 1
+                        on_text: root.reset_status()
+                        
+            MDLabel:
+                id: status_lbl
+                text: ''
+                markup: True
+                font_style: 'Caption'
+                halign: 'center'
+                valign: 'middle'
+                theme_text_color: 'Custom'
+                text_color: 238/255.0, 242/255.0, 245/255.0, 1
+                
+        MDBoxLayout:
+            orientation: 'horizontal'
+            size_hint_y: None
+            height: dp(48)
+            spacing: dp(12)
+            MDFillRoundFlatIconButton:
+                icon: "magnify"
+                text: 'Cek Ulang'
+                size_hint_x: 0.4
+                md_bg_color: 21/255.0, 37/255.0, 53/255.0, 1
+                text_color: 108/255.0, 142/255.0, 164/255.0, 1
+                on_release: root.cek_ketersediaan()
+            MDRaisedButton:
+                id: booking_b
+                text: 'Konfirmasi Booking'
+                size_hint_x: 0.6
+                disabled: True
+                md_bg_color: 29/255.0, 185/255.0, 84/255.0, 1
+                text_color: 7/255.0, 26/255.0, 14/255.0, 1
+                font_style: 'Button'
+                on_release: root.buat_booking()
+
+        MDWidget:
+            size_hint_y: 1

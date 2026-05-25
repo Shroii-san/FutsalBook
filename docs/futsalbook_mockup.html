@@ -1,0 +1,517 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+    padding: 16px 0;
+  }
+  .screen-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .screen-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+  .screen-num {
+    display: inline-block;
+    font-size: 11px;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 99px;
+    padding: 2px 8px;
+    color: var(--color-text-tertiary);
+    margin-bottom: 2px;
+  }
+  .phone {
+    width: 200px;
+    height: 400px;
+    border-radius: 24px;
+    border: 1.5px solid var(--color-border-secondary);
+    background: #0D1B2A;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .phone:hover { transform: translateY(-3px); }
+  .phone .notch {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 60px; height: 10px;
+    background: #0D1B2A;
+    border-radius: 0 0 8px 8px;
+    z-index: 10;
+  }
+  .phone .screen {
+    position: absolute; inset: 0;
+    overflow: hidden;
+    border-radius: 23px;
+  }
+
+  /* ── SHARED PHONE UI TOKENS ── */
+  .p-bg { background: #0D1B2A; }
+  .p-card { background: #102030; border-radius: 12px; }
+  .p-green { color: #1DB954; }
+  .p-text { color: #EEF2F5; }
+  .p-sub { color: #6C8EA4; }
+  .p-btn {
+    background: #1DB954;
+    border-radius: 8px;
+    color: #071A0E;
+    font-weight: 600;
+    text-align: center;
+    font-size: 11px;
+    padding: 6px 0;
+  }
+  .p-btn-outline {
+    border: 1px solid #1DB954;
+    border-radius: 8px;
+    color: #1DB954;
+    text-align: center;
+    font-size: 11px;
+    padding: 5px 0;
+  }
+  .p-input {
+    background: #152535;
+    border-radius: 7px;
+    border: 1px solid #1E3548;
+    color: #99B4C8;
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+  .p-nav {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 42px;
+    background: #0A1828;
+    border-top: 1px solid #1A3248;
+    display: flex;
+    align-items: center;
+  }
+  .p-nav-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; gap: 2px; padding-top: 6px;
+  }
+  .p-nav-dot { width: 16px; height: 3px; border-radius: 2px; }
+  .p-nav-lbl { font-size: 8.5px; }
+  .p-tag {
+    font-size: 9px; border-radius: 5px; padding: 2px 6px; font-weight: 600;
+  }
+  .tag-pending { background: #2B2100; color: #F4C430; }
+  .tag-ok      { background: #082B15; color: #1DB954; }
+  .tag-batal   { background: #2B0A0A; color: #E74C3C; }
+  .p-status-bar {
+    height: 14px; background: #0A1828;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    font-size: 8px; color: #4A6A82;
+  }
+  .divider { height: 1px; background: #1A3248; margin: 0 12px; }
+</style>
+
+<div style="padding: 8px 0 16px;">
+  <p style="font-size: 13px; color: var(--color-text-secondary); margin-bottom: 16px;">Ketuk layar untuk memperbesar. Scroll ke bawah untuk melihat semua 7 halaman.</p>
+
+  <div class="gallery" id="gallery"></div>
+</div>
+
+<div id="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:999; align-items:center; justify-content:center; flex-direction:column; gap:12px;">
+  <div id="modal-phone" style="width:280px; height:560px; border-radius:32px; border:2px solid #1DB954; overflow:hidden; background:#0D1B2A; flex-shrink:0;"></div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button id="prev-btn" onclick="navModal(-1)" style="background:#102030; border:1px solid #1A3248; color:#6C8EA4; border-radius:8px; padding:6px 16px; cursor:pointer; font-size:13px;">←</button>
+    <span id="modal-label" style="color:#EEF2F5; font-size:13px; min-width:160px; text-align:center;"></span>
+    <button id="next-btn" onclick="navModal(1)" style="background:#102030; border:1px solid #1A3248; color:#6C8EA4; border-radius:8px; padding:6px 16px; cursor:pointer; font-size:13px;">→</button>
+  </div>
+  <button onclick="closeModal()" style="background:transparent; border:1px solid #4A6A82; color:#6C8EA4; border-radius:8px; padding:5px 20px; cursor:pointer; font-size:12px;">tutup</button>
+</div>
+
+<script>
+const screens = [
+  {
+    label: "01 — Splash / Login",
+    render: (scale) => `
+      <div class="screen p-bg" style="height:100%; display:flex; flex-direction:column;">
+        <div class="p-status-bar"><span>9:41</span><span>●●●</span></div>
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; padding:${s(20,scale)}px ${s(18,scale)}px ${s(14,scale)}px;">
+          <div style="margin-top:${s(22,scale)}px; margin-bottom:${s(8,scale)}px;">
+            <div style="width:${s(52,scale)}px; height:${s(52,scale)}px; border-radius:${s(16,scale)}px; background:#1DB954; display:flex; align-items:center; justify-content:center; margin:0 auto;">
+              <div style="font-size:${s(26,scale)}px;">⚽</div>
+            </div>
+          </div>
+          <div style="font-size:${s(18,scale)}px; font-weight:700; color:#EEF2F5; margin-bottom:${s(2,scale)}px;">FutsalBook</div>
+          <div style="font-size:${s(9,scale)}px; color:#6C8EA4; margin-bottom:${s(18,scale)}px;">Booking lapangan futsal mudah & cepat</div>
+          
+          <div class="p-card" style="width:100%; padding:${s(12,scale)}px; display:flex; flex-direction:column; gap:${s(7,scale)}px;">
+            <div>
+              <div style="font-size:${s(8.5,scale)}px; color:#6C8EA4; margin-bottom:${s(3,scale)}px;">Username</div>
+              <div class="p-input" style="font-size:${s(9.5,scale)}px;">budi_santoso</div>
+            </div>
+            <div>
+              <div style="font-size:${s(8.5,scale)}px; color:#6C8EA4; margin-bottom:${s(3,scale)}px;">Password</div>
+              <div class="p-input" style="font-size:${s(9.5,scale)}px;">••••••••</div>
+            </div>
+            <div class="p-btn" style="margin-top:${s(3,scale)}px; font-size:${s(10,scale)}px;">MASUK</div>
+          </div>
+          
+          <div style="margin-top:${s(10,scale)}px; font-size:${s(8.5,scale)}px; color:#6C8EA4;">
+            Belum punya akun? <span style="color:#1DB954; font-weight:600;">Daftar di sini</span>
+          </div>
+        </div>
+      </div>`
+  },
+  {
+    label: "02 — Daftar Akun",
+    render: (scale) => `
+      <div class="screen p-bg" style="height:100%; display:flex; flex-direction:column;">
+        <div class="p-status-bar"><span>9:41</span><span>●●●</span></div>
+        <div style="padding:${s(8,scale)}px ${s(14,scale)}px ${s(12,scale)}px;">
+          <div style="font-size:${s(9,scale)}px; color:#6C8EA4; margin-bottom:${s(4,scale)}px;">← Kembali</div>
+          <div style="font-size:${s(16,scale)}px; font-weight:700; color:#EEF2F5; margin-bottom:${s(2,scale)}px;">Buat Akun Baru</div>
+          <div style="font-size:${s(8.5,scale)}px; color:#6C8EA4; margin-bottom:${s(10,scale)}px;">Isi data diri kamu di bawah</div>
+          
+          <div class="p-card" style="padding:${s(11,scale)}px; display:flex; flex-direction:column; gap:${s(6,scale)}px;">
+            ${[['Nama Lengkap','Budi Santoso'],['Username','budi_s'],['No. HP','0812-3456-789'],['Password','••••••••']].map(([lbl,val])=>`
+            <div>
+              <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-bottom:${s(2,scale)}px;">${lbl}</div>
+              <div class="p-input" style="font-size:${s(9,scale)}px;">${val}</div>
+            </div>`).join('')}
+          </div>
+          
+          <div class="p-btn" style="margin-top:${s(10,scale)}px; font-size:${s(10,scale)}px;">DAFTAR SEKARANG</div>
+          
+          <div style="margin-top:${s(8,scale)}px; text-align:center; font-size:${s(8.5,scale)}px; color:#6C8EA4;">
+            Sudah punya akun? <span style="color:#1DB954;">Masuk</span>
+          </div>
+        </div>
+      </div>`
+  },
+  {
+    label: "03 — Dashboard",
+    render: (scale) => `
+      <div class="screen p-bg" style="height:100%; display:flex; flex-direction:column;">
+        <div class="p-status-bar"><span>9:41</span><span>●●●</span></div>
+        <div style="flex:1; overflow:hidden; padding:${s(10,scale)}px ${s(12,scale)}px; display:flex; flex-direction:column; gap:${s(8,scale)}px;">
+          
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:${s(9,scale)}px; color:#6C8EA4;">Selamat datang,</div>
+              <div style="font-size:${s(14,scale)}px; font-weight:700; color:#EEF2F5;">Budi Santoso 👋</div>
+            </div>
+            <div style="background:#1A3040; border-radius:7px; padding:${s(4,scale)}px ${s(8,scale)}px; font-size:${s(8,scale)}px; color:#E74C3C; font-weight:600;">Keluar</div>
+          </div>
+          
+          <div style="background:linear-gradient(135deg,#082B15,#0A1F10); border-radius:${s(12,scale)}px; padding:${s(10,scale)}px ${s(12,scale)}px; border:1px solid #0F3E1E;">
+            <div style="font-size:${s(8.5,scale)}px; color:#6C8EA4; margin-bottom:${s(3,scale)}px;">⚽ Booking Aktif</div>
+            <div style="font-size:${s(22,scale)}px; font-weight:700; color:#1DB954; line-height:1;">2</div>
+            <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-top:${s(2,scale)}px;">reservasi menunggu konfirmasi</div>
+          </div>
+          
+          <div style="font-size:${s(9,scale)}px; color:#6C8EA4; font-weight:500;">Menu Utama</div>
+          
+          ${[
+            ['🏟️','Booking Lapangan','Pesan slot bermain sekarang','#1DB954'],
+            ['📋','Riwayat Booking','Lihat semua reservasimu','#F4C430'],
+          ].map(([ic,ttl,sub,col])=>`
+          <div class="p-card" style="padding:${s(10,scale)}px ${s(12,scale)}px; display:flex; align-items:center; gap:${s(8,scale)}px; border:1px solid #1A3248;">
+            <div style="font-size:${s(18,scale)}px; width:${s(28,scale)}px; text-align:center;">${ic}</div>
+            <div style="flex:1;">
+              <div style="font-size:${s(11,scale)}px; font-weight:600; color:#EEF2F5;">${ttl}</div>
+              <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-top:1px;">${sub}</div>
+            </div>
+            <div style="font-size:${s(16,scale)}px; color:${col}; font-weight:700;">›</div>
+          </div>`).join('')}
+          
+        </div>
+        <div class="p-nav">
+          ${[['🏠','Beranda',true],['⚽','Booking',false],['📋','Riwayat',false]].map(([ic,lbl,active])=>`
+          <div class="p-nav-item">
+            <div style="font-size:${s(14,scale)}px;">${ic}</div>
+            <div class="p-nav-lbl" style="color:${active?'#1DB954':'#4A6A82'}; font-size:${s(8,scale)}px;">${lbl}</div>
+            ${active?`<div class="p-nav-dot" style="background:#1DB954;"></div>`:''}
+          </div>`).join('')}
+        </div>
+      </div>`
+  },
+  {
+    label: "04 — Booking Lapangan",
+    render: (scale) => `
+      <div class="screen p-bg" style="height:100%; display:flex; flex-direction:column;">
+        <div class="p-status-bar"><span>9:41</span><span>●●●</span></div>
+        <div style="flex:1; overflow:hidden; padding:${s(8,scale)}px ${s(12,scale)}px; display:flex; flex-direction:column; gap:${s(7,scale)}px;">
+          <div style="font-size:${s(9,scale)}px; color:#6C8EA4;">← Kembali</div>
+          <div style="font-size:${s(14,scale)}px; font-weight:700; color:#EEF2F5;">🏟️ Booking Lapangan</div>
+          
+          <div class="p-card" style="padding:${s(10,scale)}px; display:flex; flex-direction:column; gap:${s(7,scale)}px;">
+            <div>
+              <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-bottom:${s(3,scale)}px;">Pilih Lapangan</div>
+              <div class="p-input" style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:${s(9,scale)}px;">Lapangan A (Indoor) - Rp80.000/jam</span>
+                <span style="font-size:${s(9,scale)}px; color:#6C8EA4;">▾</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-bottom:${s(3,scale)}px;">Tanggal</div>
+              <div class="p-input" style="font-size:${s(9,scale)}px;">2025-06-15</div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:${s(6,scale)}px;">
+              <div>
+                <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-bottom:${s(3,scale)}px;">Jam Mulai</div>
+                <div class="p-input" style="display:flex; justify-content:space-between; font-size:${s(9,scale)}px;">
+                  <span>09:00</span><span style="color:#6C8EA4;">▾</span>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-bottom:${s(3,scale)}px;">Jam Selesai</div>
+                <div class="p-input" style="display:flex; justify-content:space-between; font-size:${s(9,scale)}px;">
+                  <span>11:00</span><span style="color:#6C8EA4;">▾</span>
+                </div>
+              </div>
+            </div>
+            
+            <div style="background:#082B15; border-radius:7px; border:1px solid #0F3E1E; padding:${s(7,scale)}px ${s(9,scale)}px; display:flex; align-items:center; gap:${s(6,scale)}px;">
+              <div style="width:${s(7,scale)}px; height:${s(7,scale)}px; border-radius:50%; background:#1DB954; flex-shrink:0;"></div>
+              <div style="font-size:${s(9,scale)}px; color:#1DB954; font-weight:600;">Lapangan TERSEDIA untuk slot ini!</div>
+            </div>
+            
+            <div style="background:#152535; border-radius:7px; padding:${s(7,scale)}px ${s(9,scale)}px; border:1px solid #1E3548;">
+              <div style="font-size:${s(8,scale)}px; color:#6C8EA4;">Estimasi biaya</div>
+              <div style="font-size:${s(13,scale)}px; font-weight:700; color:#EEF2F5; margin-top:${s(2,scale)}px;">Rp 160.000 <span style="font-size:${s(8.5,scale)}px; font-weight:400; color:#6C8EA4;">(2 jam)</span></div>
+            </div>
+          </div>
+          
+          <div style="display:flex; gap:${s(6,scale)}px;">
+            <div style="flex:1; background:#152535; border-radius:8px; border:1px solid #1E3548; color:#6C8EA4; text-align:center; font-size:${s(9,scale)}px; padding:${s(6,scale)}px 0;">🔍 Cek Ulang</div>
+            <div class="p-btn" style="flex:2; font-size:${s(10,scale)}px; padding:${s(6,scale)}px 0;">✅ Konfirmasi Booking</div>
+          </div>
+        </div>
+        <div class="p-nav">
+          ${[['🏠','Beranda',false],['⚽','Booking',true],['📋','Riwayat',false]].map(([ic,lbl,active])=>`
+          <div class="p-nav-item">
+            <div style="font-size:${s(14,scale)}px;">${ic}</div>
+            <div style="font-size:${s(8,scale)}px; color:${active?'#1DB954':'#4A6A82'};">${lbl}</div>
+            ${active?`<div class="p-nav-dot" style="background:#1DB954; margin-top:1px;"></div>`:''}
+          </div>`).join('')}
+        </div>
+      </div>`
+  },
+  {
+    label: "05 — Lapangan Penuh",
+    render: (scale) => `
+      <div class="screen p-bg" style="height:100%; display:flex; flex-direction:column;">
+        <div class="p-status-bar"><span>9:41</span><span>●●●</span></div>
+        <div style="flex:1; overflow:hidden; padding:${s(8,scale)}px ${s(12,scale)}px; display:flex; flex-direction:column; gap:${s(7,scale)}px;">
+          <div style="font-size:${s(9,scale)}px; color:#6C8EA4;">← Kembali</div>
+          <div style="font-size:${s(14,scale)}px; font-weight:700; color:#EEF2F5;">🏟️ Booking Lapangan</div>
+          
+          <div class="p-card" style="padding:${s(10,scale)}px; display:flex; flex-direction:column; gap:${s(7,scale)}px;">
+            <div>
+              <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-bottom:${s(3,scale)}px;">Pilih Lapangan</div>
+              <div class="p-input" style="display:flex; justify-content:space-between; font-size:${s(9,scale)}px;">
+                <span>Lapangan B (Indoor) - Rp80.000/jam</span><span style="color:#6C8EA4;">▾</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-bottom:${s(3,scale)}px;">Tanggal</div>
+              <div class="p-input" style="font-size:${s(9,scale)}px;">2025-06-15</div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:${s(6,scale)}px;">
+              <div>
+                <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-bottom:${s(3,scale)}px;">Jam Mulai</div>
+                <div class="p-input" style="display:flex; justify-content:space-between; font-size:${s(9,scale)}px;"><span>10:00</span><span style="color:#6C8EA4;">▾</span></div>
+              </div>
+              <div>
+                <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-bottom:${s(3,scale)}px;">Jam Selesai</div>
+                <div class="p-input" style="display:flex; justify-content:space-between; font-size:${s(9,scale)}px;"><span>12:00</span><span style="color:#6C8EA4;">▾</span></div>
+              </div>
+            </div>
+            
+            <div style="background:#2B0A0A; border-radius:7px; border:1px solid #4A1010; padding:${s(7,scale)}px ${s(9,scale)}px; display:flex; align-items:center; gap:${s(6,scale)}px;">
+              <div style="width:${s(7,scale)}px; height:${s(7,scale)}px; border-radius:50%; background:#E74C3C; flex-shrink:0;"></div>
+              <div style="font-size:${s(8.5,scale)}px; color:#E74C3C; font-weight:600;">Lapangan PENUH di slot ini. Pilih waktu lain.</div>
+            </div>
+            
+            <div style="background:#1A2B10; border-radius:7px; padding:${s(7,scale)}px ${s(9,scale)}px; border:1px solid #1E3E14;">
+              <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-bottom:${s(3,scale)}px;">Slot yang tersedia hari ini:</div>
+              ${['08:00 – 10:00','12:00 – 14:00','18:00 – 20:00'].map(t=>`
+              <div style="display:flex; align-items:center; gap:${s(5,scale)}px; margin-top:${s(3,scale)}px;">
+                <div style="width:${s(5,scale)}px; height:${s(5,scale)}px; border-radius:50%; background:#1DB954;"></div>
+                <div style="font-size:${s(8.5,scale)}px; color:#1DB954;">${t}</div>
+              </div>`).join('')}
+            </div>
+          </div>
+          
+          <div class="p-btn" style="font-size:${s(10,scale)}px; opacity:0.4;">✅ Konfirmasi Booking</div>
+        </div>
+        <div class="p-nav">
+          ${[['🏠','Beranda',false],['⚽','Booking',true],['📋','Riwayat',false]].map(([ic,lbl,active])=>`
+          <div class="p-nav-item">
+            <div style="font-size:${s(14,scale)}px;">${ic}</div>
+            <div style="font-size:${s(8,scale)}px; color:${active?'#1DB954':'#4A6A82'};">${lbl}</div>
+            ${active?`<div class="p-nav-dot" style="background:#1DB954; margin-top:1px;"></div>`:''}
+          </div>`).join('')}
+        </div>
+      </div>`
+  },
+  {
+    label: "06 — Riwayat Booking",
+    render: (scale) => `
+      <div class="screen p-bg" style="height:100%; display:flex; flex-direction:column;">
+        <div class="p-status-bar"><span>9:41</span><span>●●●</span></div>
+        <div style="flex:1; overflow:hidden; padding:${s(8,scale)}px ${s(12,scale)}px; display:flex; flex-direction:column; gap:${s(8,scale)}px;">
+          <div style="font-size:${s(9,scale)}px; color:#6C8EA4;">← Kembali</div>
+          <div style="font-size:${s(14,scale)}px; font-weight:700; color:#EEF2F5;">📋 Riwayat Booking</div>
+          
+          ${[
+            {lap:'Lapangan A',tgl:'15 Jun 2025',jam:'09:00 – 11:00',status:'konfirmasi',biaya:'Rp 160.000'},
+            {lap:'Lapangan B',tgl:'20 Jun 2025',jam:'14:00 – 16:00',status:'pending',biaya:'Rp 160.000'},
+            {lap:'Lapangan C',tgl:'10 Jun 2025',jam:'08:00 – 09:00',status:'batal',biaya:'Rp 60.000'},
+          ].map(bk=>`
+          <div class="p-card" style="padding:${s(9,scale)}px ${s(10,scale)}px; border:1px solid #1A3248;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:${s(4,scale)}px;">
+              <div style="font-size:${s(10.5,scale)}px; font-weight:700; color:#EEF2F5;">🏟️ ${bk.lap}</div>
+              <div class="p-tag tag-${bk.status}" style="font-size:${s(8,scale)}px;">${bk.status.toUpperCase()}</div>
+            </div>
+            <div style="font-size:${s(8.5,scale)}px; color:#6C8EA4; margin-bottom:${s(2,scale)}px;">📅 ${bk.tgl} &nbsp; 🕐 ${bk.jam}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="font-size:${s(8.5,scale)}px; color:#EEF2F5; font-weight:500;">💰 ${bk.biaya}</div>
+              ${bk.status==='pending'?`<div style="background:#2B0A0A; border:1px solid #4A1010; border-radius:5px; padding:${s(3,scale)}px ${s(7,scale)}px; font-size:${s(8,scale)}px; color:#E74C3C; font-weight:600;">Batalkan</div>`:''}
+            </div>
+          </div>`).join('')}
+        </div>
+        <div class="p-nav">
+          ${[['🏠','Beranda',false],['⚽','Booking',false],['📋','Riwayat',true]].map(([ic,lbl,active])=>`
+          <div class="p-nav-item">
+            <div style="font-size:${s(14,scale)}px;">${ic}</div>
+            <div style="font-size:${s(8,scale)}px; color:${active?'#1DB954':'#4A6A82'};">${lbl}</div>
+            ${active?`<div class="p-nav-dot" style="background:#1DB954; margin-top:1px;"></div>`:''}
+          </div>`).join('')}
+        </div>
+      </div>`
+  },
+  {
+    label: "07 — Admin Panel",
+    render: (scale) => `
+      <div class="screen p-bg" style="height:100%; display:flex; flex-direction:column;">
+        <div class="p-status-bar"><span>9:41</span><span>●●●</span></div>
+        <div style="flex:1; overflow:hidden; padding:${s(8,scale)}px ${s(12,scale)}px; display:flex; flex-direction:column; gap:${s(7,scale)}px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:${s(11,scale)}px; font-weight:700; color:#F4C430;">🔧 Admin Panel</div>
+              <div style="font-size:${s(8,scale)}px; color:#6C8EA4;">Administrator</div>
+            </div>
+            <div style="background:#2B0A0A; border-radius:6px; padding:${s(3,scale)}px ${s(7,scale)}px; font-size:${s(8,scale)}px; color:#E74C3C; font-weight:600; border:1px solid #4A1010;">Logout</div>
+          </div>
+          
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:${s(5,scale)}px;">
+            ${[['3','Pending'],['5','Total Hari Ini'],['2','Dikonfirmasi'],['12','Total Booking']].map(([n,lbl])=>`
+            <div style="background:#102030; border-radius:8px; border:1px solid #1A3248; padding:${s(7,scale)}px ${s(8,scale)}px;">
+              <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-bottom:${s(2,scale)}px;">${lbl}</div>
+              <div style="font-size:${s(16,scale)}px; font-weight:700; color:#EEF2F5;">${n}</div>
+            </div>`).join('')}
+          </div>
+          
+          <div style="font-size:${s(9,scale)}px; color:#6C8EA4; font-weight:500;">Booking Menunggu Konfirmasi</div>
+          
+          ${[
+            {nama:'Budi Santoso',lap:'Lapangan B',tgl:'20 Jun',jam:'14:00 – 16:00'},
+            {nama:'Sari Dewi',lap:'Lapangan A',tgl:'21 Jun',jam:'08:00 – 10:00'},
+          ].map(b=>`
+          <div class="p-card" style="padding:${s(8,scale)}px ${s(10,scale)}px; border:1px solid #1A3248;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:${s(3,scale)}px;">
+              <div style="font-size:${s(10,scale)}px; font-weight:600; color:#EEF2F5;">👤 ${b.nama}</div>
+              <div class="p-tag tag-pending" style="font-size:${s(7.5,scale)}px;">PENDING</div>
+            </div>
+            <div style="font-size:${s(8,scale)}px; color:#6C8EA4; margin-bottom:${s(5,scale)}px;">🏟️ ${b.lap} · 📅 ${b.tgl} · 🕐 ${b.jam}</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:${s(5,scale)}px;">
+              <div style="background:#082B15; border:1px solid #0F3E1E; border-radius:6px; text-align:center; padding:${s(4,scale)}px; font-size:${s(8.5,scale)}px; color:#1DB954; font-weight:600;">✔ Konfirmasi</div>
+              <div style="background:#2B0A0A; border:1px solid #4A1010; border-radius:6px; text-align:center; padding:${s(4,scale)}px; font-size:${s(8.5,scale)}px; color:#E74C3C; font-weight:600;">✘ Tolak</div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>`
+  },
+];
+
+function s(val, scale) { return Math.round(val * scale); }
+
+let currentIdx = 0;
+
+function renderPhone(screenObj, scale=1) {
+  return screenObj.render(scale);
+}
+
+function buildGallery() {
+  const gallery = document.getElementById('gallery');
+  screens.forEach((sc, i) => {
+    const group = document.createElement('div');
+    group.className = 'screen-group';
+
+    const numEl = document.createElement('span');
+    numEl.className = 'screen-num';
+    numEl.textContent = `layar ${i+1} dari ${screens.length}`;
+
+    const phone = document.createElement('div');
+    phone.className = 'phone';
+    phone.innerHTML = `<div class="notch"></div><div class="screen">${renderPhone(sc, 0.5)}</div>`;
+    phone.addEventListener('click', () => openModal(i));
+
+    const label = document.createElement('div');
+    label.className = 'screen-label';
+    label.textContent = sc.label;
+
+    group.appendChild(numEl);
+    group.appendChild(phone);
+    group.appendChild(label);
+    gallery.appendChild(group);
+  });
+}
+
+function openModal(idx) {
+  currentIdx = idx;
+  const modal = document.getElementById('modal');
+  modal.style.display = 'flex';
+  updateModal();
+}
+
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+}
+
+function navModal(dir) {
+  currentIdx = (currentIdx + dir + screens.length) % screens.length;
+  updateModal();
+}
+
+function updateModal() {
+  const phone = document.getElementById('modal-phone');
+  phone.innerHTML = renderPhone(screens[currentIdx], 0.7);
+  document.getElementById('modal-label').textContent = screens[currentIdx].label;
+  document.getElementById('prev-btn').style.opacity = currentIdx === 0 ? '0.3' : '1';
+  document.getElementById('next-btn').style.opacity = currentIdx === screens.length-1 ? '0.3' : '1';
+}
+
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+document.addEventListener('keydown', function(e) {
+  if (document.getElementById('modal').style.display === 'flex') {
+    if (e.key === 'ArrowRight') navModal(1);
+    if (e.key === 'ArrowLeft') navModal(-1);
+    if (e.key === 'Escape') closeModal();
+  }
+});
+
+buildGallery();
+</script>

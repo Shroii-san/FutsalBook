@@ -1,0 +1,35 @@
+<MainNavigationScreen>:
+    name: 'main_nav'
+    MDBoxLayout:
+        orientation: 'vertical'
+        md_bg_color: 13/255.0, 27/255.0, 42/255.0, 1
+
+        MDBottomNavigation:
+            id: bottom_nav
+            panel_color: 10/255.0, 24/255.0, 40/255.0, 1
+            selected_color_background: 0, 0, 0, 0
+            text_color_active: 29/255.0, 185/255.0, 84/255.0, 1
+            text_color_normal: 74/255.0, 106/255.0, 130/255.0, 1
+            
+            MDBottomNavigationItem:
+                name: 'dashboard'
+                text: 'Beranda'
+                icon: 'home'
+                DashboardScreen:
+                    id: dashboard_content
+
+            MDBottomNavigationItem:
+                name: 'booking'
+                text: 'Booking'
+                icon: 'soccer'
+                on_tab_press: booking_content.load_data()
+                BookingScreen:
+                    id: booking_content
+
+            MDBottomNavigationItem:
+                name: 'history'
+                text: 'Riwayat'
+                icon: 'history'
+                on_tab_press: history_content.load_history()
+                HistoryScreen:
+                    id: history_content
